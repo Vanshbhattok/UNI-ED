@@ -46,7 +46,7 @@ const CreateCourse = () => {
                 category: courseData.category,
                 level: courseData.level,
                 createdBy: user.id,
-                instructor: user.fullName || user.firstName || "Language Instructor",
+                instructor: "UniED Learning Academy",
                 image: courseData.image,
             });
 

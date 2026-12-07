@@ -124,7 +124,7 @@ export async function createCourse(data: {
             level: data.level,
             price: data.price || 0,
             createdBy: userId,
-            instructor: data.instructor || "Unknown",
+            instructor: data.instructor || "UniED Learning Academy",
             image: data.image,
         }).returning();
 

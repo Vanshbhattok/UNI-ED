@@ -316,7 +316,7 @@ const LessonPage = () => {
                 studentName={user?.fullName || user?.firstName || "Student"}
                 courseName={course.name}
                 category={course.category}
-                instructor={course.instructor || "UniEd Faculty"}
+                instructor="UniED Learning Academy"
             />
         </div>
     );
