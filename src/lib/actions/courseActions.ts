@@ -117,7 +117,7 @@ export async function createCourse(data: {
 }) {
     try {
         const userId = await requireAuth();
-        const [newCourse] = await db.insert(Course).values({
+        const values = {
             name: data.name,
             description: data.description,
             category: data.category,
@@ -126,14 +126,22 @@ export async function createCourse(data: {
             createdBy: userId,
             instructor: data.instructor || "UniED Learning Academy",
             image: data.image,
-        }).returning();
+        };
+
+        let newCourse;
+        try {
+            [newCourse] = await db.insert(Course).values(values).returning();
+        } catch {
+            // Retry once on transient Neon serverless HTTP/DNS hiccup
+            [newCourse] = await db.insert(Course).values(values).returning();
+        }
 
         revalidatePath("/admin");
         revalidatePath("/browse");
         return newCourse;
     } catch (error) {
         console.error("Error creating course:", error);
-        throw new Error("Failed to create course");
+        throw new Error(error instanceof Error ? error.message : "Failed to create course");
     }
 }
 

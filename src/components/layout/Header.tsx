@@ -19,8 +19,11 @@ const Header = () => {
     };
 
     return (
-        <div className="p-4 md:p-5 border-b flex items-center justify-between shadow-xs bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 transition-colors">
-            <form onSubmit={handleSearch} className="flex gap-2 border p-2 px-3 rounded-xl bg-gray-50 dark:bg-gray-800/70 border-gray-200 dark:border-gray-700 items-center w-full max-w-sm focus-within:border-blue-500 focus-within:bg-white dark:focus-within:bg-gray-800 transition-all">
+        <div className="sticky top-0 z-30 px-4 md:px-6 py-3.5 border-b flex items-center justify-between backdrop-blur-2xl bg-white/75 dark:bg-[#0B0D14]/75 border-black/[0.06] dark:border-white/[0.08] transition-colors">
+            <form
+                onSubmit={handleSearch}
+                className="flex gap-2.5 border py-2 px-3.5 rounded-full bg-gray-100/80 dark:bg-white/[0.05] border-black/[0.06] dark:border-white/[0.08] items-center w-full max-w-sm focus-within:border-blue-500/60 focus-within:bg-white dark:focus-within:bg-white/[0.08] transition-all"
+            >
                 <Search className="h-4 w-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
                 <input
                     type="text"
@@ -31,7 +34,7 @@ const Header = () => {
                 />
             </form>
             <div className="flex items-center gap-3">
-                <ThemeToggle />
+                <ThemeToggle className="!rounded-full" />
                 <UserButton />
             </div>
         </div>

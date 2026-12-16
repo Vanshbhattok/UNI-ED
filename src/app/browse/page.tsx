@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import CourseCard from "@/components/course/CourseCard";
 import { Filter, Loader2, Search, X, Globe, Code2 } from "lucide-react";
+import { motion } from "motion/react";
+import BlurText from "@/components/BlurText";
 import { getAllCourses, searchCourses } from "@/lib/actions/courseActions";
 import { CourseItem } from "@/lib/types";
 import Link from "next/link";
@@ -87,9 +89,16 @@ const BrowseContent = () => {
         <div className="flex flex-col gap-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">Explore Languages</h2>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1">
-                        Learn spoken world languages & software programming languages with native tutors.
+                    <BlurText
+                        text="Explore Languages"
+                        delay={60}
+                        animateBy="words"
+                        direction="top"
+                        trigger="load"
+                        className="text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white tracking-[-0.03em]"
+                    />
+                    <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm md:text-base">
+                        Learn spoken world languages &amp; software programming languages with native tutors.
                     </p>
                 </div>
                 {searchQuery && (
@@ -104,48 +113,39 @@ const BrowseContent = () => {
             </div>
 
             {/* Section Stream Tabs */}
-            <div className="flex gap-2 p-1.5 bg-gray-100 dark:bg-gray-800/80 rounded-2xl w-fit max-w-full overflow-x-auto">
-                <button
-                    onClick={() => {
-                        setSelectedStream("All");
-                        setActiveFilter("All");
-                    }}
-                    className={`px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                        selectedStream === "All"
-                            ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-xs"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                    }`}
-                >
-                    All Languages ({courses.length})
-                </button>
-                <button
-                    onClick={() => {
-                        setSelectedStream("World Languages");
-                        setActiveFilter("All");
-                    }}
-                    className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                        selectedStream === "World Languages"
-                            ? "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                    }`}
-                >
-                    <Globe className="h-4 w-4" />
-                    World Languages
-                </button>
-                <button
-                    onClick={() => {
-                        setSelectedStream("Programming Languages");
-                        setActiveFilter("All");
-                    }}
-                    className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                        selectedStream === "Programming Languages"
-                            ? "bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-xs"
-                            : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                    }`}
-                >
-                    <Code2 className="h-4 w-4" />
-                    Programming Languages
-                </button>
+            <div className="flex gap-1.5 p-1.5 bg-gray-100/90 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] rounded-full w-fit max-w-full overflow-x-auto">
+                {[
+                    { id: "All" as const, label: `All Languages (${courses.length})`, icon: null },
+                    { id: "World Languages" as const, label: "World Languages", icon: Globe },
+                    { id: "Programming Languages" as const, label: "Programming Languages", icon: Code2 },
+                ].map((tab) => {
+                    const active = selectedStream === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => {
+                                setSelectedStream(tab.id);
+                                setActiveFilter("All");
+                            }}
+                            className={`relative flex items-center gap-2 px-5 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                active
+                                    ? "text-gray-950 dark:text-white"
+                                    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+                            }`}
+                        >
+                            {active && (
+                                <motion.div
+                                    layoutId="browse-stream-pill"
+                                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                                    className="absolute inset-0 rounded-full bg-white dark:bg-white/[0.12] shadow-xs"
+                                />
+                            )}
+                            {Icon && <Icon className="relative z-10 h-4 w-4 text-blue-500" />}
+                            <span className="relative z-10">{tab.label}</span>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Language Pills Filter */}

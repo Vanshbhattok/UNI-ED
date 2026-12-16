@@ -19,7 +19,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     }, [drawerOpen]);
 
     return (
-        <div className="bg-gray-50 dark:bg-gray-950 min-h-screen text-gray-900 dark:text-gray-100 transition-colors">
+        <div className="bg-[#FAFAFC] dark:bg-[#050609] min-h-screen text-gray-900 dark:text-gray-100 transition-colors">
             {/* Desktop sidebar */}
             <div className="h-screen w-64 flex-col fixed inset-y-0 z-50 hidden md:flex">
                 <Sidebar />
@@ -57,7 +57,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 </div>
             </div>
 
-            <div className="md:ml-64 bg-gray-50 dark:bg-gray-950 min-h-screen flex flex-col">
+            <div className="md:ml-64 bg-[#FAFAFC] dark:bg-[#050609] min-h-screen flex flex-col">
                 {/* Header with hamburger */}
                 <div className="flex items-center">
                     <button

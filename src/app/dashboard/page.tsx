@@ -5,6 +5,9 @@ import { useUser } from "@clerk/nextjs";
 import { getUserEnrollments } from "@/lib/actions/courseActions";
 import { CourseItem } from "@/lib/types";
 import CourseCard from "@/components/course/CourseCard";
+import CountUp from "@/components/CountUp";
+import BlurText from "@/components/BlurText";
+import { MotionFadeUp, ThemedAurora, ThemedSpotlightCard } from "@/components/motion/MotionPrimitives";
 import { Loader2, BookOpen, CheckCircle2, TrendingUp, Play, Award, Clock, Flame } from "lucide-react";
 import Link from "next/link";
 
@@ -49,96 +52,118 @@ const Dashboard = () => {
         <DashboardLayout>
             <div className="flex flex-col gap-8">
                 {/* Greeting banner */}
-                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 md:p-8 rounded-3xl shadow-lg shadow-blue-100 dark:shadow-none text-white relative overflow-hidden">
-                    <div className="absolute right-0 top-0 w-96 h-96 bg-white/10 rounded-full blur-2xl -mr-20 -mt-20 pointer-events-none" />
-                    <span className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider inline-block mb-3">
-                        Student Portal
-                    </span>
-                    <h2 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight">
-                        Welcome back, {user?.firstName || "Learner"}! 👋
-                    </h2>
-                    <p className="text-blue-100 text-sm md:text-base max-w-xl">
-                        Pick up where you left off, explore your enrolled languages, and track your learning progress.
-                    </p>
+                <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-[#0B0D14] p-7 md:p-9 shadow-xs">
+                    <div className="absolute inset-0 pointer-events-none opacity-60">
+                        <ThemedAurora />
+                    </div>
+                    <div className="relative z-10">
+                        <span className="bg-black/[0.06] dark:bg-white/[0.08] backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest inline-block mb-3 text-gray-700 dark:text-gray-200">
+                            Student Portal
+                        </span>
+                        <BlurText
+                            text={`Welcome back, ${user?.firstName || "Learner"}`}
+                            delay={70}
+                            animateBy="words"
+                            direction="top"
+                            trigger="load"
+                            className="text-2xl md:text-4xl font-semibold tracking-[-0.03em] text-gray-950 dark:text-white mb-2"
+                        />
+                        <p className="text-gray-600 dark:text-gray-300 text-sm md:text-base max-w-xl">
+                            Pick up where you left off, track your active tracks, and master new languages.
+                        </p>
+                    </div>
                 </div>
 
                 {/* Overview metrics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6">
-                    <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                        <div className="h-10 w-10 bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <BookOpen className="h-5 w-5" />
+                <MotionFadeUp>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6">
+                        <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                            <div className="h-10 w-10 bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <BookOpen className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Enrolled</h3>
+                                <p className="text-xl font-extrabold text-gray-900 dark:text-white">
+                                    <CountUp to={enrolledCourses.length} duration={1} />
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Enrolled</h3>
-                            <p className="text-xl font-extrabold text-gray-900 dark:text-white">{enrolledCourses.length}</p>
-                        </div>
-                    </div>
 
-                    <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                        <div className="h-10 w-10 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <TrendingUp className="h-5 w-5" />
+                        <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                            <div className="h-10 w-10 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <TrendingUp className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">In Progress</h3>
+                                <p className="text-xl font-extrabold text-gray-900 dark:text-white">
+                                    <CountUp to={inProgressCourses.length} duration={1} />
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">In Progress</h3>
-                            <p className="text-xl font-extrabold text-gray-900 dark:text-white">{inProgressCourses.length}</p>
-                        </div>
-                    </div>
 
-                    <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                        <div className="h-10 w-10 bg-green-50 dark:bg-green-950/70 text-green-600 dark:text-green-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <CheckCircle2 className="h-5 w-5" />
+                        <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                            <div className="h-10 w-10 bg-green-50 dark:bg-green-950/70 text-green-600 dark:text-green-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <CheckCircle2 className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Completed</h3>
+                                <p className="text-xl font-extrabold text-gray-900 dark:text-white">
+                                    <CountUp to={completedCourses.length} duration={1} />
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Completed</h3>
-                            <p className="text-xl font-extrabold text-gray-900 dark:text-white">{completedCourses.length}</p>
-                        </div>
-                    </div>
 
-                    <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                        <div className="h-10 w-10 bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <Flame className="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Lessons Done</h3>
-                            <p className="text-xl font-extrabold text-gray-900 dark:text-white">{totalLessonsCompleted}<span className="text-sm font-bold text-gray-400">/{totalLessons}</span></p>
+                        <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                            <div className="h-10 w-10 bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <Flame className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Lessons Done</h3>
+                                <p className="text-xl font-extrabold text-gray-900 dark:text-white">
+                                    <CountUp to={totalLessonsCompleted} duration={1.1} />
+                                    <span className="text-sm font-bold text-gray-400">/{totalLessons}</span>
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </MotionFadeUp>
 
                 {/* Continue Learning Card */}
                 {continueLearnCourse && (
-                    <div className="bg-white dark:bg-gray-900 p-5 md:p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs">
-                        <div className="flex items-center gap-2 mb-4">
-                            <Play className="h-5 w-5 text-blue-600 dark:text-blue-400 fill-blue-600 dark:fill-blue-400" />
-                            <h3 className="font-bold text-gray-900 dark:text-white">Continue Learning</h3>
-                        </div>
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 rounded-xl border border-blue-100/60 dark:border-blue-900/40">
-                            <div className="flex-1 min-w-0">
-                                <h4 className="font-bold text-gray-900 dark:text-white truncate">{continueLearnCourse.name}</h4>
-                                <div className="flex items-center gap-4 mt-1.5">
-                                    <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                                        <Clock className="h-3 w-3" />
-                                        {continueLearnCourse.completedCount || 0} / {continueLearnCourse.totalLessons} lessons
-                                    </span>
-                                    <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                                        {continueLearnCourse.progress || 0}% complete
-                                    </span>
-                                </div>
-                                <div className="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full mt-2 max-w-xs">
-                                    <div
-                                        className="bg-blue-600 h-full rounded-full transition-all duration-500"
-                                        style={{ width: `${continueLearnCourse.progress || 0}%` }}
-                                    />
-                                </div>
+                    <MotionFadeUp delay={0.1}>
+                        <ThemedSpotlightCard className="!p-5 md:!p-6 !rounded-2xl">
+                            <div className="flex items-center gap-2 mb-4">
+                                <Play className="h-5 w-5 text-blue-600 dark:text-blue-400 fill-blue-600 dark:fill-blue-400" />
+                                <h3 className="font-bold text-gray-900 dark:text-white">Continue Learning</h3>
                             </div>
-                            <Link href={`/course/${continueLearnCourse.id}`}>
-                                <button className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-100 dark:shadow-none cursor-pointer flex items-center gap-2 flex-shrink-0">
-                                    <Play className="h-4 w-4 fill-white" />
-                                    {(continueLearnCourse.progress || 0) > 0 ? "Resume" : "Start"}
-                                </button>
-                            </Link>
-                        </div>
-                    </div>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 rounded-xl border border-blue-100/60 dark:border-blue-900/40">
+                                <div className="flex-1 min-w-0">
+                                    <h4 className="font-bold text-gray-900 dark:text-white truncate">{continueLearnCourse.name}</h4>
+                                    <div className="flex items-center gap-4 mt-1.5">
+                                        <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                            <Clock className="h-3 w-3" />
+                                            {continueLearnCourse.completedCount || 0} / {continueLearnCourse.totalLessons} lessons
+                                        </span>
+                                        <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
+                                            {continueLearnCourse.progress || 0}% complete
+                                        </span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full mt-2 max-w-xs">
+                                        <div
+                                            className="bg-blue-600 h-full rounded-full transition-all duration-500"
+                                            style={{ width: `${continueLearnCourse.progress || 0}%` }}
+                                        />
+                                    </div>
+                                </div>
+                                <Link href={`/course/${continueLearnCourse.id}`}>
+                                    <button className="bg-blue-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-blue-500 transition-colors shadow-md shadow-blue-500/20 cursor-pointer flex items-center gap-2 flex-shrink-0">
+                                        <Play className="h-4 w-4 fill-white" />
+                                        {(continueLearnCourse.progress || 0) > 0 ? "Resume" : "Start"}
+                                    </button>
+                                </Link>
+                            </div>
+                        </ThemedSpotlightCard>
+                    </MotionFadeUp>
                 )}
 
                 {/* Completed Courses with Certificates */}
