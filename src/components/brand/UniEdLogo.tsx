@@ -16,70 +16,75 @@ export default function UniEdLogo({
             ? "h-7 w-7"
             : size === "lg"
               ? "h-10 w-10"
-              : "h-9 w-9";
+              : "h-8 w-8";
 
     const textSize =
         size === "sm"
-            ? "text-base"
+            ? "text-[15px]"
             : size === "lg"
               ? "text-xl"
-              : "text-lg";
+              : "text-[17px]";
 
     return (
-        <div className="flex items-center gap-2.5 group select-none">
-            <div className={`relative ${iconBox} flex items-center justify-center flex-shrink-0`}>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 opacity-85 blur-[6px] group-hover:opacity-100 transition-opacity" />
-                <svg
-                    viewBox="0 0 40 40"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className={`relative ${iconBox} rounded-xl`}
-                    aria-hidden="true"
-                >
-                    <defs>
-                        <linearGradient id="unied-bg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#0F172A" />
-                            <stop offset="100%" stopColor="#1E1B4B" />
-                        </linearGradient>
-                        <linearGradient id="unied-prism" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#38BDF8" />
-                            <stop offset="50%" stopColor="#6366F1" />
-                            <stop offset="100%" stopColor="#3B82F6" />
-                        </linearGradient>
-                    </defs>
-                    <rect width="40" height="40" rx="11" fill="url(#unied-bg)" />
-                    <rect
-                        x="0.75"
-                        y="0.75"
-                        width="38.5"
-                        height="38.5"
-                        rx="10.25"
-                        stroke="url(#unied-prism)"
-                        strokeOpacity="0.45"
-                        strokeWidth="1.5"
-                    />
-                    {/* Futuristic orbital U-prism + neural spark */}
-                    <path
-                        d="M12.5 13V21.5C12.5 25.6421 15.8579 29 20 29C24.1421 29 27.5 25.6421 27.5 21.5V13"
-                        stroke="url(#unied-prism)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                    />
-                    <path
-                        d="M17 14.5L20 11L23 14.5L20 18L17 14.5Z"
-                        fill="#38BDF8"
-                    />
-                    <circle cx="20" cy="23.5" r="2" fill="#E0F2FE" />
-                </svg>
-            </div>
+        <div className="inline-flex items-center gap-2.5 group select-none">
+            {/* Precision Geometric Mark (Linear / Stripe / Vercel inspired) */}
+            <svg
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className={`${iconBox} flex-shrink-0 transition-transform duration-300 group-hover:scale-[1.03]`}
+                aria-hidden="true"
+            >
+                <defs>
+                    <linearGradient id="unied-mark-shell" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#18181B" />
+                        <stop offset="100%" stopColor="#09090B" />
+                    </linearGradient>
+                    <linearGradient id="unied-blade-a" x1="8" y1="7" x2="22" y2="29" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="100%" stopColor="#A1A1AA" />
+                    </linearGradient>
+                    <linearGradient id="unied-blade-b" x1="16" y1="9" x2="29" y2="28" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#60A5FA" />
+                        <stop offset="100%" stopColor="#2563EB" />
+                    </linearGradient>
+                </defs>
+
+                {/* Crisp Squircle Container */}
+                <rect
+                    x="0.5"
+                    y="0.5"
+                    width="35"
+                    height="35"
+                    rx="9.5"
+                    fill="url(#unied-mark-shell)"
+                    stroke="#FFFFFF"
+                    strokeOpacity="0.14"
+                />
+
+                {/* Left Ribbon: Human / Spoken Pillar */}
+                <path
+                    d="M9.5 10.5L14.5 8.5V20.5C14.5 22.9853 16.5147 25 19 25L16.5 28.5C12.3579 28.5 9.5 25.3579 9.5 21V10.5Z"
+                    fill="url(#unied-blade-a)"
+                />
+
+                {/* Right Interlocking Ribbon: Engineering / AI Pillar */}
+                <path
+                    d="M21.5 8.5L26.5 10.5V21C26.5 25.3579 23.6421 28.5 19.5 28.5L17 25C19.4853 25 21.5 22.9853 21.5 20.5V8.5Z"
+                    fill="url(#unied-blade-b)"
+                />
+
+                {/* Precision Nexus Dot */}
+                <circle cx="18" cy="14" r="2" fill="#FFFFFF" />
+            </svg>
 
             {showWordmark && (
                 <div className="flex flex-col">
-                    <span className={`font-bold ${textSize} tracking-tight leading-none text-gray-950 dark:text-white`}>
-                        Uni<span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 bg-clip-text text-transparent">Ed</span>
+                    <span className={`font-semibold ${textSize} tracking-[-0.03em] leading-none text-gray-950 dark:text-white`}>
+                        Uni<span className="text-blue-600 dark:text-blue-400">Ed</span>
                     </span>
                     {subtitle && (
-                        <span className="text-[10px] text-gray-400 dark:text-gray-500 font-semibold tracking-widest uppercase mt-1">
+                        <span className="text-[9.5px] text-gray-500 dark:text-gray-400 font-medium tracking-[0.16em] uppercase mt-1 leading-none">
                             {subtitle}
                         </span>
                     )}
