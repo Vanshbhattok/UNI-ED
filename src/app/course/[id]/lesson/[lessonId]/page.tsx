@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, List, Loader2, BookOpen, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, Circle, List, Loader2, BookOpen, Sparkles, StickyNote, X } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { getCourseById } from "@/lib/actions/courseActions";
 import { updateLessonProgress, getUserProgress } from "@/lib/actions/lessonActions";
@@ -11,6 +12,7 @@ import { useUser } from "@clerk/nextjs";
 import AiTutor from "@/components/course/AiTutor";
 import VideoPlayer from "@/components/course/VideoPlayer";
 import LessonPractice from "@/components/course/LessonPractice";
+import LessonNotes from "@/components/course/LessonNotes";
 import CertificateModal from "@/components/course/CertificateModal";
 import { useToast } from "@/components/ui/Toast";
 
@@ -25,7 +27,7 @@ const LessonPage = () => {
     const [progress, setProgress] = useState<UserProgressItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [completing, setCompleting] = useState(false);
-    const [activeTab, setActiveTab] = useState<"overview" | "practice">("overview");
+    const [activeTab, setActiveTab] = useState<"overview" | "practice" | "notes">("overview");
     const [showCertificate, setShowCertificate] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -119,9 +121,11 @@ const LessonPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors">
-            <Header />
-            <div className="grid grid-cols-1 lg:grid-cols-4 h-[calc(100vh-80px)] overflow-hidden">
+        <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#040508] text-gray-900 dark:text-gray-100 transition-colors">
+            <div className="px-3 pt-3 md:px-5 md:pt-3.5">
+                <Header />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-4 h-[calc(100vh-84px)] overflow-hidden mt-2">
                 {/* Mobile syllabus toggle button */}
                 <button
                     onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -141,7 +145,7 @@ const LessonPage = () => {
 
                 {/* Lesson Navigation Sidebar */}
                 <div className={`
-                    lg:col-span-1 border-r border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-y-auto flex-col
+                    lg:col-span-1 border-r border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-[#0B0D14]/85 backdrop-blur-2xl overflow-y-auto flex-col
                     fixed inset-y-0 left-0 z-50 w-80 transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:w-auto lg:flex
                     ${sidebarOpen ? "translate-x-0 flex" : "-translate-x-full hidden lg:flex"}
                 `}>
@@ -226,45 +230,61 @@ const LessonPage = () => {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 pb-3">
-                                    <button
-                                        onClick={() => setActiveTab("overview")}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                            activeTab === "overview"
-                                                ? "bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800"
-                                                : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                                        }`}
-                                    >
-                                        <BookOpen className="h-4 w-4" />
-                                        Lesson Notes & Overview
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab("practice")}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                            activeTab === "practice"
-                                                ? "bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800"
-                                                : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                                        }`}
-                                    >
-                                        <Sparkles className="h-4 w-4" />
-                                        Interactive Practice & Quiz
-                                    </button>
+                                {/* Segmented Glass Tab Switcher */}
+                                <div className="flex items-center gap-1 p-1.5 bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] rounded-full w-fit max-w-full overflow-x-auto">
+                                    {[
+                                        { id: "overview" as const, label: "Overview", icon: BookOpen },
+                                        { id: "practice" as const, label: "Practice & Quiz", icon: Sparkles },
+                                        { id: "notes" as const, label: "My Notes", icon: StickyNote },
+                                    ].map((tab) => {
+                                        const active = activeTab === tab.id;
+                                        const Icon = tab.icon;
+                                        return (
+                                            <button
+                                                key={tab.id}
+                                                onClick={() => setActiveTab(tab.id)}
+                                                className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                                    active ? "text-gray-950 dark:text-white" : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                                                }`}
+                                            >
+                                                {active && (
+                                                    <motion.div
+                                                        layoutId="lesson-tab-pill"
+                                                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                                                        className="absolute inset-0 rounded-full bg-white dark:bg-white/[0.12] shadow-xs"
+                                                    />
+                                                )}
+                                                <Icon className="relative z-10 h-3.5 w-3.5 text-blue-500" />
+                                                <span className="relative z-10">{tab.label}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
 
-                                {activeTab === "overview" ? (
-                                    <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs space-y-3">
-                                        <h3 className="text-gray-900 dark:text-white font-bold text-lg">About this lesson</h3>
-                                        <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">
-                                            {lesson.description || "No description provided for this lesson."}
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <LessonPractice
-                                        courseName={course.name}
-                                        courseCategory={course.category}
-                                        lessonTitle={lesson.title}
-                                    />
-                                )}
+                                <motion.div
+                                    key={activeTab}
+                                    initial={{ opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                >
+                                    {activeTab === "overview" ? (
+                                        <div className="bg-white/90 dark:bg-[#0D1017] p-6 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-xs space-y-3">
+                                            <h3 className="text-gray-950 dark:text-white font-semibold text-lg">About this lesson</h3>
+                                            <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">
+                                                {lesson.description || "No description provided for this lesson."}
+                                            </p>
+                                        </div>
+                                    ) : activeTab === "practice" ? (
+                                        <LessonPractice
+                                            courseName={course.name}
+                                            courseCategory={course.category}
+                                            lessonTitle={lesson.title}
+                                            lessonDescription={lesson.description || ""}
+                                        />
+                                    ) : (
+                                        <LessonNotes lessonId={lesson.id} lessonTitle={lesson.title} />
+                                    )}
+                                </motion.div>
                             </div>
 
                             <div className="xl:col-span-1">

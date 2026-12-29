@@ -10,6 +10,9 @@ import { CourseItem, LessonItem, UserProgressItem } from "@/lib/types";
 import { useUser } from "@clerk/nextjs";
 import { useToast } from "@/components/ui/Toast";
 import CertificateModal from "@/components/course/CertificateModal";
+import GlareHover from "@/components/GlareHover";
+import { TracingBeam } from "@/components/ui/tracing-beam";
+import { ThemedSpotlightCard } from "@/components/motion/MotionPrimitives";
 
 const CourseDetail = () => {
     const { id } = useParams();
@@ -101,42 +104,42 @@ const CourseDetail = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Left Column: Details & Lessons */}
                 <div className="lg:col-span-2 flex flex-col gap-8">
-                    <div className="bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-xs border border-gray-100 dark:border-gray-800">
+                    <ThemedSpotlightCard className="!p-8 !rounded-3xl" spotlightColor="rgba(59, 130, 246, 0.22)">
                         <div className="flex items-center gap-2 mb-4">
-                            <span className="bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                            <span className="bg-blue-500/10 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
                                 {course.category}
                             </span>
-                            <span className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-semibold">
+                            <span className="bg-black/[0.05] dark:bg-white/[0.08] text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-semibold">
                                 {course.level}
                             </span>
                         </div>
-                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
+                        <h1 className="text-3xl md:text-4xl font-semibold text-gray-950 dark:text-white mb-4 tracking-[-0.03em]">
                             {course.name}
                         </h1>
-                        <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed mb-6">
+                        <p className="text-gray-600 dark:text-gray-300 text-base md:text-lg leading-relaxed mb-6">
                             {course.description}
                         </p>
-                        <div className="flex flex-wrap gap-6 items-center pt-6 border-t border-gray-100 dark:border-gray-800">
+                        <div className="flex flex-wrap gap-6 items-center pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
                             <div className="flex items-center gap-2">
                                 <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                    Tutor: <span className="text-gray-900 dark:text-white font-bold">{course.instructor || "Language Tutor"}</span>
+                                    Tutor: <span className="text-gray-950 dark:text-white font-semibold">{course.instructor || "UniED Learning Academy"}</span>
                                 </span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <BookOpen className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                                <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
                                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{totalLessons} Lessons</span>
                             </div>
                         </div>
 
                         {/* Progress Bar when Enrolled */}
                         {isEnrolled && totalLessons > 0 && (
-                            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800">
+                            <div className="mt-6 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
                                 <div className="flex justify-between items-center text-sm font-semibold mb-2">
                                     <span className="text-gray-700 dark:text-gray-300">Your Progress</span>
                                     <span className="text-blue-600 dark:text-blue-400">{progressPercent}% Completed</span>
                                 </div>
-                                <div className="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                                <div className="w-full bg-gray-100 dark:bg-white/[0.08] h-2 rounded-full overflow-hidden">
                                     <div
                                         className="bg-blue-600 h-full rounded-full transition-all duration-500"
                                         style={{ width: `${progressPercent}%` }}
@@ -144,10 +147,11 @@ const CourseDetail = () => {
                                 </div>
                             </div>
                         )}
-                    </div>
+                    </ThemedSpotlightCard>
 
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Curriculum & Lessons</h2>
+                        <h2 className="text-2xl font-semibold tracking-tight text-gray-950 dark:text-white mb-6">Curriculum &amp; Lessons</h2>
+                        <TracingBeam className="max-w-none pl-0 sm:pl-6">
                         <div className="flex flex-col gap-3">
                             {course.lessons?.map((lesson: LessonItem, index: number) => {
                                 const isLessonCompleted = completedLessonIds.has(lesson.id);
@@ -192,12 +196,13 @@ const CourseDetail = () => {
                                 );
                             })}
                         </div>
+                        </TracingBeam>
                     </div>
                 </div>
 
                 {/* Right Column: Enrollment Card */}
                 <div className="lg:col-span-1">
-                    <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-lg dark:shadow-none border border-gray-100 dark:border-gray-800 sticky top-24">
+                    <ThemedSpotlightCard className="!p-6 !rounded-3xl sticky top-24" spotlightColor="rgba(59, 130, 246, 0.22)">
                         <div className="flex items-center justify-between mb-8">
                             <span className="text-3xl font-extrabold text-gray-900 dark:text-white">
                                 {course.price === 0 ? "Free" : `$${course.price}`}
@@ -213,17 +218,19 @@ const CourseDetail = () => {
                             <>
                                 {nextLesson ? (
                                     <Link href={`/course/${course.id}/lesson/${nextLesson.id}`}>
-                                        <button className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-100 dark:shadow-none mb-3 flex items-center justify-center gap-2 group cursor-pointer">
-                                            {progressPercent === 100 ? "Review Course" : "Continue Learning"}
-                                            <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                                        </button>
+                                        <GlareHover width="100%" height="auto" borderRadius="0.75rem" glareColor="#ffffff" glareOpacity={0.3} background="transparent" borderColor="transparent" className="mb-3">
+                                            <button className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-500 transition-colors shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 group cursor-pointer">
+                                                {progressPercent === 100 ? "Review Course" : "Continue Learning"}
+                                                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                                            </button>
+                                        </GlareHover>
                                     </Link>
                                 ) : null}
 
                                 {progressPercent === 100 && (
                                     <button
                                         onClick={() => setShowCertificate(true)}
-                                        className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white py-3.5 rounded-xl font-bold transition-all shadow-md shadow-amber-200 dark:shadow-none mb-4 flex items-center justify-center gap-2 cursor-pointer animate-pulse"
+                                        className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white py-3.5 rounded-xl font-bold transition-all shadow-md shadow-amber-200 dark:shadow-none mb-4 flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <Award className="h-5 w-5" />
                                         View Verified Certificate
@@ -231,14 +238,16 @@ const CourseDetail = () => {
                                 )}
                             </>
                         ) : (
-                            <button
-                                onClick={handleEnroll}
-                                disabled={enrolling}
-                                className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-100 dark:shadow-none mb-4 flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
-                            >
-                                {enrolling ? <Loader2 className="h-5 w-5 animate-spin" /> : "Enroll Now"}
-                                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                            </button>
+                            <GlareHover width="100%" height="auto" borderRadius="0.75rem" glareColor="#ffffff" glareOpacity={0.3} background="transparent" borderColor="transparent" className="mb-4">
+                                <button
+                                    onClick={handleEnroll}
+                                    disabled={enrolling}
+                                    className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-500 transition-colors shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
+                                >
+                                    {enrolling ? <Loader2 className="h-5 w-5 animate-spin" /> : "Enroll Now"}
+                                    <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                                </button>
+                            </GlareHover>
                         )}
 
                         <p className="text-center text-xs text-gray-400 dark:text-gray-500">Full lifetime access. Learn at your own pace.</p>
@@ -257,7 +266,7 @@ const CourseDetail = () => {
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </ThemedSpotlightCard>
                 </div>
             </div>
 

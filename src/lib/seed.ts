@@ -194,7 +194,7 @@ const LANGUAGE_COURSES = [
         category: "Programming Languages",
         level: "Intermediate",
         price: 49,
-        image: "https://images.unsplash.com/photo-1579468118864-ddb89ea34e56?auto=format&fit=crop&w=800&q=80",
+        image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?auto=format&fit=crop&w=800&q=80",
         createdBy: "system",
         instructor: "Sarah Code (Senior Frontend Architect)",
         lessons: [

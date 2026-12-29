@@ -65,3 +65,18 @@ export const EnrollmentRelations = relations(Enrollment, ({ one }) => ({
         references: [Course.id],
     }),
 }));
+
+export const LessonNote = pgTable('lessonNote', {
+    id: serial('id').primaryKey(),
+    userId: varchar('userId').notNull(),
+    lessonId: integer('lessonId').references(() => Lesson.id, { onDelete: 'cascade' }).notNull(),
+    content: text('content').notNull().default(''),
+    updatedAt: timestamp('updatedAt').defaultNow(),
+});
+
+export const LessonNoteRelations = relations(LessonNote, ({ one }) => ({
+    lesson: one(Lesson, {
+        fields: [LessonNote.lessonId],
+        references: [Lesson.id],
+    }),
+}));

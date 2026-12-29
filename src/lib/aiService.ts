@@ -1,7 +1,7 @@
 "use server";
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { GeneratedCourseOutline, GeneratedLesson } from "./types";
+import { GeneratedCourseOutline, GeneratedLesson, GeneratedPracticeData } from "./types";
 
 function getGeminiModel() {
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
@@ -89,7 +89,7 @@ const MEDIA_CATALOG: Record<string, MediaTemplate> = {
         ],
     },
     javascript: {
-        image: "https://images.unsplash.com/photo-1579468118864-ddb89ea34e56?auto=format&fit=crop&w=800&q=80",
+        image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?auto=format&fit=crop&w=800&q=80",
         videos: [
             { title: "Scope, Closures & Modern ES6+ Features", url: "https://www.youtube.com/watch?v=W6NZfCO5SIk", duration: "25:30" },
             { title: "Async/Await, Promises & The Event Loop", url: "https://www.youtube.com/watch?v=BwuLxPH8IDs", duration: "28:15" },
@@ -97,7 +97,7 @@ const MEDIA_CATALOG: Record<string, MediaTemplate> = {
         ],
     },
     typescript: {
-        image: "https://images.unsplash.com/photo-1579468118864-ddb89ea34e56?auto=format&fit=crop&w=800&q=80",
+        image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?auto=format&fit=crop&w=800&q=80",
         videos: [
             { title: "TypeScript Fundamentals & Type Annotations", url: "https://www.youtube.com/watch?v=BwuLxPH8IDs", duration: "28:15" },
             { title: "Generics, Utility Types & Production Patterns", url: "https://www.youtube.com/watch?v=d56mG7DezGs", duration: "32:00" },
@@ -471,6 +471,78 @@ export async function getAITutorResponse(lessonContext: string, userQuery: strin
     } catch (error) {
         console.error("Error getting AI tutor response:", error);
         return "I'm having a brief connection hiccup. Please try asking your language question again!";
+    }
+}
+
+/**
+ * Generates lesson-specific practice phrases/code snippets and quiz questions
+ * using Gemini 2.5 Flash. Returns null if Gemini is unavailable so the UI can
+ * gracefully keep its local language dataset.
+ */
+export async function generateLessonPractice(
+    courseName: string,
+    courseCategory: string,
+    lessonTitle: string,
+    lessonDescription: string
+): Promise<GeneratedPracticeData | null> {
+    const model = getGeminiModel();
+    if (!model) return null;
+
+    const isWorld = courseCategory.toLowerCase().includes("world");
+
+    const prompt = `
+        You are an expert curriculum designer for UniEd Learning Academy.
+        Course: "${courseName}"
+        Category: "${courseCategory}"
+        Lesson Title: "${lessonTitle}"
+        Lesson Description: "${lessonDescription}"
+
+        Generate targeted interactive practice specifically for this exact lesson.
+        - Provide exactly 4 "items":
+          ${isWorld
+            ? `For a spoken language: real phrases in the target language ("phrase"), phonetic guide / romaji / pinyin ("pinyin"), and English translation ("meaning").`
+            : `For a programming / engineering topic: concise, real code/CLI/config snippets ("phrase"), short concept label ("pinyin"), and one-sentence explanation ("meaning").`}
+        - Provide exactly 3 multiple-choice "quiz" questions testing comprehension of this exact lesson. Each has "question", "options" (array of 3 concise choices), "correct" (0-based index 0..2), and "explanation".
+
+        Return strictly valid JSON only (no markdown fences):
+        {
+          "items": [{ "phrase": "...", "pinyin": "...", "meaning": "..." }],
+          "quiz": [{ "question": "...", "options": ["...", "...", "..."], "correct": 0, "explanation": "..." }]
+        }
+    `;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        let text = response.text().trim();
+        if (text.startsWith("```json")) {
+            text = text.replace(/^```json\s*/, "").replace(/```$/, "").trim();
+        } else if (text.startsWith("```")) {
+            text = text.replace(/^```\s*/, "").replace(/```$/, "").trim();
+        }
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+
+        const parsed = JSON.parse(match[0]) as {
+            items?: GeneratedPracticeData["items"];
+            quiz?: GeneratedPracticeData["quiz"];
+        };
+
+        if (!Array.isArray(parsed.items) || !Array.isArray(parsed.quiz) || parsed.items.length === 0 || parsed.quiz.length === 0) {
+            return null;
+        }
+
+        return {
+            items: parsed.items.slice(0, 4),
+            quiz: parsed.quiz.slice(0, 3).map((q) => ({
+                ...q,
+                correct: typeof q.correct === "number" && q.correct >= 0 && q.correct < q.options.length ? q.correct : 0,
+            })),
+            isAiGenerated: true,
+        };
+    } catch (error) {
+        console.error("Failed to generate AI lesson practice:", error);
+        return null;
     }
 }
 

@@ -50,3 +50,34 @@ export interface GeneratedCourseOutline {
     lessons: GeneratedLesson[];
 }
 
+export interface PracticeItem {
+    phrase: string;
+    pinyin: string;
+    meaning: string;
+}
+
+export interface PracticeQuizQuestion {
+    question: string;
+    options: string[];
+    correct: number;
+    explanation: string;
+}
+
+export interface GeneratedPracticeData {
+    items: PracticeItem[];
+    quiz: PracticeQuizQuestion[];
+    isAiGenerated: boolean;
+}
+
+export interface LearningActivityDay {
+    date: string;
+    label: string;
+    count: number;
+}
+
+export interface LearningActivityStats {
+    streak: number;
+    last7Days: LearningActivityDay[];
+    totalCompleted: number;
+}
+

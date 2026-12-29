@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Volume2, CheckCircle2, XCircle, Sparkles, Copy, Check, RotateCcw } from "lucide-react";
+import { Volume2, CheckCircle2, XCircle, Sparkles, Copy, Check, RotateCcw, Loader2, Wand2 } from "lucide-react";
+import { generateLessonPractice } from "@/lib/aiService";
+import { GeneratedPracticeData } from "@/lib/types";
+import { useToast } from "@/components/ui/Toast";
 
 interface LessonPracticeProps {
     courseName: string;
     courseCategory: string;
     lessonTitle: string;
+    lessonDescription?: string;
 }
 
 // ─── Language-specific practice data ───────────────────────────────────
@@ -273,11 +277,15 @@ export default function LessonPractice({
     courseName,
     courseCategory,
     lessonTitle,
+    lessonDescription = "",
 }: LessonPracticeProps) {
+    const toast = useToast();
     const isWorldLang = courseCategory?.toLowerCase().includes("world");
     const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
     const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
     const [showResults, setShowResults] = useState(false);
+    const [aiPractice, setAiPractice] = useState<GeneratedPracticeData | null>(null);
+    const [generating, setGenerating] = useState(false);
 
     const detectedLang = useMemo(
         () => detectLanguage(courseCategory, lessonTitle, courseName),
@@ -285,8 +293,34 @@ export default function LessonPractice({
     );
 
     const speechLang = getSpeechLang(detectedLang);
-    const vocabItems = useMemo(() => getVocab(detectedLang, isWorldLang), [detectedLang, isWorldLang]);
-    const quizQuestions = useMemo(() => getQuiz(detectedLang, isWorldLang), [detectedLang, isWorldLang]);
+    const defaultVocab = useMemo(() => getVocab(detectedLang, isWorldLang), [detectedLang, isWorldLang]);
+    const defaultQuiz = useMemo(() => getQuiz(detectedLang, isWorldLang), [detectedLang, isWorldLang]);
+    const vocabItems = aiPractice?.items || defaultVocab;
+    const quizQuestions = aiPractice?.quiz || defaultQuiz;
+
+    const handleGenerateAiPractice = async () => {
+        setGenerating(true);
+        try {
+            const generated = await generateLessonPractice(
+                courseName,
+                courseCategory,
+                lessonTitle,
+                lessonDescription
+            );
+            if (generated) {
+                setAiPractice(generated);
+                setSelectedAnswers({});
+                setShowResults(false);
+                toast.success("Custom AI practice & quiz generated for this lesson!");
+            } else {
+                toast.info("Gemini unavailable — showing curated language practice.");
+            }
+        } catch {
+            toast.error("Could not generate AI practice right now.");
+        } finally {
+            setGenerating(false);
+        }
+    };
 
     const handleSpeak = (text: string) => {
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -312,14 +346,29 @@ export default function LessonPractice({
 
     return (
         <div className="space-y-8">
-            {/* Language badge */}
-            {detectedLang && (
+            {/* Language badge & AI generator button */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
-                        {detectedLang} Practice
-                    </span>
+                    {detectedLang && (
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                            {detectedLang} Practice
+                        </span>
+                    )}
+                    {aiPractice?.isAiGenerated && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            Tailored by Gemini AI
+                        </span>
+                    )}
                 </div>
-            )}
+                <button
+                    onClick={handleGenerateAiPractice}
+                    disabled={generating}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                    {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                    {generating ? "Generating..." : "Generate AI Practice"}
+                </button>
+            </div>
 
             {/* Pronunciation & Core Phrases Section */}
             <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs">

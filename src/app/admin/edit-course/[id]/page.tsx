@@ -11,6 +11,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/ConfirmModal";
 import { LessonItem } from "@/lib/types";
+import BlurText from "@/components/BlurText";
+import { ThemedSpotlightCard } from "@/components/motion/MotionPrimitives";
 import Link from "next/link";
 
 interface LessonData {
@@ -187,7 +189,14 @@ const EditCoursePage = () => {
                             </button>
                         </Link>
                         <div>
-                            <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Edit Course</h1>
+                            <BlurText
+                                text="Edit Course"
+                                delay={50}
+                                animateBy="words"
+                                direction="top"
+                                trigger="load"
+                                className="text-2xl md:text-3xl font-semibold tracking-[-0.03em] text-gray-950 dark:text-white"
+                            />
                             <p className="text-sm text-gray-500 dark:text-gray-400">Update course details and manage lessons.</p>
                         </div>
                     </div>
@@ -202,8 +211,8 @@ const EditCoursePage = () => {
                 </div>
 
                 {/* Course Details */}
-                <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs mb-8">
-                    <h2 className="font-bold text-gray-900 dark:text-white mb-4">Course Details</h2>
+                <ThemedSpotlightCard className="!p-6 md:!p-8 !rounded-3xl mb-8" spotlightColor="rgba(59, 130, 246, 0.16)">
+                    <h2 className="font-semibold text-gray-950 dark:text-white mb-5">Course Details</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="md:col-span-2">
                             <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 block">Course Name</label>
@@ -265,10 +274,10 @@ const EditCoursePage = () => {
                             />
                         </div>
                     </div>
-                </div>
+                </ThemedSpotlightCard>
 
                 {/* Lessons Editor */}
-                <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs">
+                <ThemedSpotlightCard className="!p-6 md:!p-8 !rounded-3xl" spotlightColor="rgba(59, 130, 246, 0.16)">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="font-bold text-gray-900 dark:text-white">Lessons ({lessons.length})</h2>
                         <button
@@ -377,7 +386,7 @@ const EditCoursePage = () => {
                             ))}
                         </div>
                     )}
-                </div>
+                </ThemedSpotlightCard>
 
                 {/* Bottom Save */}
                 <div className="flex justify-end mt-6">
