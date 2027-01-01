@@ -51,63 +51,7 @@ Beyond the **12 curated, oEmbed-verified starter courses**, any signed-in user c
 
 ### 1. System Architecture & User Flow
 
-```mermaid
----
-title: UniEd - System Architecture & User Flow
----
-flowchart TD
-    classDef ui fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
-    classDef auth fill:#D1FAE5,stroke:#059669,stroke-width:2px,color:#064E3B
-    classDef lesson fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
-    classDef ai fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#581C87
-    classDef db fill:#CFFAFE,stroke:#0891B2,stroke-width:2px,color:#164E63
-    classDef api fill:#FFE4E6,stroke:#E11D48,stroke-width:2px,color:#881337
-
-    User["Learner / Creator (Browser)"]:::ui --> Landing["Landing Page (/)"]:::ui
-    Landing --> Auth["Clerk Auth (/sign-in, /sign-up)"]:::auth
-    Landing --> Browse["Browse Catalog (/browse)"]:::ui
-
-    Auth --> Proxy["Proxy Middleware (src/proxy.ts)"]:::auth
-    Proxy -->|"Protected"| Dashboard["Student Dashboard (/dashboard)"]:::ui
-    Proxy -->|"Protected"| Studio["Course Studio / Admin (/admin)"]:::ui
-    Proxy -->|"Protected"| Lesson["Lesson Player (/course/[id]/lesson/[lessonId])"]:::lesson
-
-    Browse -->|"Default + Own Courses"| CourseDetail["Course Detail (/course/[id])"]:::ui
-    Dashboard --> CourseDetail
-    CourseDetail -->|"Enroll"| Lesson
-
-    subgraph LearningExperience["Interactive Lesson Experience"]
-        Video["VideoPlayer (YouTube / MP4)"]:::lesson
-        Practice["LessonPractice (Vocab, Code, Speech, Quiz)"]:::lesson
-        Tutor["AI Polyglot Tutor (AiTutor.tsx)"]:::ai
-        Cert["CertificateModal (100% Complete)"]:::lesson
-    end
-
-    Lesson --> Video
-    Lesson --> Practice
-    Lesson --> Tutor
-    Lesson --> Cert
-
-    subgraph CreatorTools["Creator & Admin Tools"]
-        Builder["AI Course Builder (/admin/create-course)"]:::ai
-        Editor["Course & Lesson Editor (/admin/edit-course/[id])"]:::ui
-    end
-
-    Studio --> Builder
-    Studio --> Editor
-
-    Dashboard --> Actions["Server Actions (courseActions.ts, lessonActions.ts)"]:::db
-    CourseDetail --> Actions
-    Lesson --> Actions
-    Builder --> Actions
-    Editor --> Actions
-
-    Actions --> DB[("Neon Postgres (Drizzle ORM)")]:::db
-    Builder --> AI["aiService.ts (gemini-2.5-flash)"]:::ai
-    Tutor --> AI
-    AI --> YT["YouTube Search + oEmbed Verify"]:::api
-    AI --> Wiki["Wikipedia PageImages / YT Thumbnail"]:::api
-```
+[![Architecture diagram of vanshbhattok/uni-ed](https://gitdiagram.com/vanshbhattok/uni-ed/diagram.png)](https://gitdiagram.com/vanshbhattok/uni-ed?utm_source=readme&utm_medium=picture)
 
 > **How it flows:** Public visitors can explore the landing page and default catalog. Clerk protects `/dashboard`, `/admin/*`, and `/course/*/lesson/*` via Next.js 16 `src/proxy.ts`. All database mutations and AI calls execute securely on the server via Server Actions.
 
